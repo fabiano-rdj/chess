@@ -5,16 +5,36 @@ import chessproject.pieces.*;
 public class Game {
     private final Board board = new Board();
     private PieceColor turn = PieceColor.WHITE;
+    private final java.util.List<String> captures = new java.util.ArrayList<>();
+    private final java.util.List<String> history = new java.util.ArrayList<>();
+    /** Returns a copy of captured piece names. */
+    public java.util.List<String> getCaptures() {
+        return new java.util.ArrayList<>(captures);
+    }
+    /** Returns a copy of the move history. */
+    public java.util.List<String> getHistory() {
+        return new java.util.ArrayList<>(history);
+    }
     private String message = "White starts.";
     private Position enPassantTarget;
     private final boolean[][] rookMoved = new boolean[2][2];
     private final boolean[] kingMoved = new boolean[2];
-    public Board getBoard() { return board; }
-    public PieceColor getTurn() { return turn; }
-    public String getMessage() { return message; }
-    private int side(PieceColor color) { return color == PieceColor.WHITE ? 0 : 1; }
+    public Board getBoard() {
+        return board;
+    }
+    public PieceColor getTurn() {
+        return turn;
+    }
+    public String getMessage() {
+        return message;
+    }
+    private int side(PieceColor color) {
+        return color == PieceColor.WHITE ? 0 : 1;
+    }
     /** Returns true if the named color's king is attacked. */
-    public boolean inCheck(PieceColor color) { return inCheck(board,color); }
+    public boolean inCheck(PieceColor color) {
+        return inCheck(board,color);
+    }
     private boolean inCheck(Board b, PieceColor color) {
         Position king = null;
         for (int r=0;r<8;r++) for(int c=0;c<8;c++) {
@@ -84,7 +104,9 @@ public class Game {
         return !inCheck(simulation,turn);
     }
     /** Performs a legal move. Promotion defaults to Queen. */
-    public boolean move(Position from,Position to) { return move(from,to,'Q'); }
+    public boolean move(Position from,Position to) {
+        return move(from,to,'Q');
+    }
     /** Promotion accepts Q, R, B, or N. */
     public boolean move(Position from,Position to,char promotion) {
         if (!isLegal(from,to)) { message="Illegal move. Try again."; return false; }
@@ -102,6 +124,8 @@ public class Game {
             if(to.getColumn()==0) rookMoved[other][0]=true;
             if(to.getColumn()==7) rookMoved[other][1]=true;
         }
+        if (target != null) captures.add(target.getColor()+" "+target.getName());
+        if (ep) captures.add(turn.opposite()+" Pawn");
         board.setPiece(from,null);
         if(ep) board.setPiece(new Position(from.getRow(),to.getColumn()),null);
         if(p instanceof Pawn && (to.getRow()==0 || to.getRow()==7)) {
@@ -125,6 +149,7 @@ public class Game {
         PieceColor moved=turn;
         turn=turn.opposite();
         message=moved+" moved "+from+" to "+to+".";
+        history.add(message);
         if (!hasLegalMoves()) message+=inCheck(turn)?" Checkmate! "+moved+" wins.":" Stalemate! Draw.";
         else if(inCheck(turn)) message+=" "+turn+" is in check!";
         return true;
@@ -139,5 +164,7 @@ public class Game {
         }
         return false;
     }
-    public boolean isOver() { return !hasLegalMoves(); }
+    public boolean isOver() {
+        return !hasLegalMoves();
+    }
 }
