@@ -27,7 +27,9 @@ public class ChessWindow extends JFrame {
                 Position position = new Position(row,col);
                 JButton button = new JButton();
                 button.setPreferredSize(new Dimension(65,65));
-                button.setFont(new Font("SansSerif",Font.BOLD,19));
+                button.setFont(new Font("Serif", Font.PLAIN, 40));
+                button.setMargin(new Insets(0, 0, 0, 0));
+                button.setHorizontalAlignment(SwingConstants.CENTER);
                 button.setOpaque(true);
                 button.setBorderPainted(false);
                 button.addActionListener(e -> click(position));
@@ -97,8 +99,7 @@ public class ChessWindow extends JFrame {
                 Position pos = new Position(row,col);
                 JButton button = squares[row][col];
                 Piece piece = game.getBoard().getPiece(pos);
-                button.setText(piece==null ? "" : (piece.getColor()==PieceColor.WHITE?"w":"b")
-                    +Character.toUpperCase(piece.getSymbol()));
+                button.setText(piece == null ? "" : chessSymbol(piece));
                 button.setForeground(Color.BLACK);
                 Color background = (row+col)%2==0 ? new Color(240,217,181) : new Color(181,136,99);
                 if (pos.equals(selected)) background = new Color(245,210,70);
@@ -109,6 +110,13 @@ public class ChessWindow extends JFrame {
             +(selected==null?"":"   Selected: "+selected));
         history.setText(String.join("\n",game.getHistory()));
         captures.setText(String.join("\n",game.getCaptures()));
+    }
+    /** Returns the Unicode chess symbol for each piece. */
+    private String chessSymbol(Piece piece) {
+        String symbols = "\u2654\u2655\u2656\u2657\u2658\u2659\u265A\u265B\u265C\u265D\u265E\u265F";
+        int index = "KQRBNPkqrbnp".indexOf(piece.getSymbol());
+        if (index < 0) return String.valueOf(piece.getSymbol());
+        return String.valueOf(symbols.charAt(index));
     }
     /** Starts a fresh game. */
     private void restart() {
